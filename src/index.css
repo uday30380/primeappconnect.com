@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Geist", "Inter", system-ui, sans-serif;
+    background-color: #fcf8ee;
+    color: #16261b;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Manrope", system-ui, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature logo wave motif accents */
+.brand-wave-bg {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(250, 94, 29, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(32, 64, 44, 0.08) 0%, transparent 45%),
+    linear-gradient(135deg, #fef6e4 0%, #fcf8ee 55%, #f5ecda 100%);
+}
+
+.brand-forest-gradient {
+  background: linear-gradient(135deg, #20402c 0%, #162c1e 65%, #1d3c28 100%);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5ecda;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5c0a9;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #20402c;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

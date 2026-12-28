@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF6E4"/>
+      <stop offset="100%" stop-color="#EFE7D6"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#20402C" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="670" cy="110" r="140" fill="#FA5E1D" opacity="0.09"/>
+  <circle cx="120" cy="500" r="160" fill="#20402C" opacity="0.07"/>
+  <!-- Pedestal ellipse -->
+  <ellipse cx="400" cy="505" rx="260" ry="38" fill="#D0CCB7" opacity="0.55"/>
+  <!-- Back Phone (left angled) -->
+  <g transform="translate(195 105) rotate(-7)" filter="url(#shadow)">
+    <rect x="0" y="0" width="195" height="370" rx="28" fill="#162C1E"/>
+    <rect x="10" y="10" width="175" height="350" rx="20" fill="#FCF8EE"/>
+    <rect x="65" y="18" width="65" height="10" rx="5" fill="#20402C" opacity="0.25"/>
+    <!-- Map/location card -->
+    <rect x="22" y="42" width="151" height="125" rx="14" fill="#E8EFE9"/>
+    <path d="M22 108 Q80 80 173 118" stroke="#D0CCB7" stroke-width="5" fill="none"/>
+    <path d="M68 42 L95 167" stroke="#D0CCB7" stroke-width="4" fill="none"/>
+    <circle cx="96" cy="96" r="16" fill="#FA5E1D"/>
+    <circle cx="96" cy="96" r="6" fill="#FFFFFF"/>
+    <!-- Bottom cards -->
+    <rect x="22" y="182" width="151" height="50" rx="10" fill="#FFFFFF" stroke="#D0CCB7"/>
+    <rect x="34" y="196" width="76" height="8" rx="4" fill="#20402C"/>
+    <rect x="34" y="211" width="52" height="6" rx="3" fill="#827E6A" opacity="0.5"/>
+    <rect x="128" y="196" width="32" height="22" rx="6" fill="#FA5E1D"/>
+    <rect x="22" y="244" width="151" height="50" rx="10" fill="#FFFFFF" stroke="#D0CCB7"/>
+    <rect x="34" y="258" width="90" height="8" rx="4" fill="#20402C" opacity="0.8"/>
+    <rect x="34" y="273" width="64" height="6" rx="3" fill="#827E6A" opacity="0.45"/>
+    <rect x="22" y="308" width="151" height="34" rx="10" fill="#20402C"/>
+    <rect x="64" y="321" width="67" height="8" rx="4" fill="#FEF6E4"/>
+  </g>
+  <!-- Front Phone (right elevated) -->
+  <g transform="translate(385 78) rotate(5)" filter="url(#shadow)">
+    <rect x="0" y="0" width="215" height="405" rx="30" fill="#20402C"/>
+    <rect x="11" y="11" width="193" height="383" rx="22" fill="#FFFFFF"/>
+    <rect x="11" y="11" width="193" height="106" rx="22" fill="#20402C"/>
+    <rect x="11" y="88" width="193" height="29" fill="#20402C"/>
+    <rect x="75" y="20" width="65" height="10" rx="5" fill="#162C1E"/>
+    <!-- Header bars -->
+    <rect x="28" y="48" width="84" height="10" rx="5" fill="#FEF6E4"/>
+    <rect x="28" y="66" width="128" height="7" rx="3.5" fill="#FEF6E4" opacity="0.45"/>
+    <rect x="28" y="84" width="68" height="20" rx="10" fill="#FA5E1D"/>
+    <!-- App feed cards -->
+    <rect x="26" y="134" width="76" height="86" rx="12" fill="#FEF6E4" stroke="#D0CCB7"/>
+    <circle cx="64" cy="166" r="16" fill="#20402C" opacity="0.14"/>
+    <rect x="38" y="194" width="52" height="7" rx="3.5" fill="#20402C"/>
+    <rect x="112" y="134" width="76" height="86" rx="12" fill="#FFF0E8" stroke="#FA5E1D" stroke-opacity="0.35"/>
+    <circle cx="150" cy="166" r="16" fill="#FA5E1D" opacity="0.22"/>
+    <rect x="124" y="194" width="52" height="7" rx="3.5" fill="#D94A10"/>
+    <!-- Mini chart -->
+    <rect x="26" y="236" width="162" height="82" rx="12" fill="#FCF8EE" stroke="#D0CCB7"/>
+    <rect x="40" y="278" width="16" height="28" rx="4" fill="#20402C" opacity="0.35"/>
+    <rect x="64" y="266" width="16" height="40" rx="4" fill="#20402C" opacity="0.55"/>
+    <rect x="88" y="256" width="16" height="50" rx="4" fill="#20402C"/>
+    <rect x="112" y="270" width="16" height="36" rx="4" fill="#FA5E1D" opacity="0.7"/>
+    <rect x="136" y="248" width="16" height="58" rx="4" fill="#FA5E1D"/>
+    <rect x="160" y="260" width="16" height="46" rx="4" fill="#20402C"/>
+    <!-- Bottom CTA pill -->
+    <rect x="26" y="334" width="162" height="40" rx="12" fill="#FA5E1D"/>
+    <rect x="74" y="350" width="66" height="8" rx="4" fill="#FFFFFF"/>
+  </g>
+  <!-- Floating Chat Bubble Badge -->
+  <g transform="translate(565 135)" filter="url(#shadow)">
+    <rect x="0" y="0" width="110" height="74" rx="18" fill="#FFFFFF" stroke="#D0CCB7"/>
+    <rect x="18" y="20" width="74" height="8" rx="4" fill="#20402C"/>
+    <rect x="18" y="36" width="54" height="8" rx="4" fill="#FA5E1D"/>
+    <rect x="18" y="52" width="40" height="6" rx="3" fill="#D0CCB7"/>
+  </g>
+  <!-- Floating Heart/Match Orb -->
+  <g transform="translate(135 160)" filter="url(#shadow)">
+    <circle cx="38" cy="38" r="36" fill="#FA5E1D"/>
+    <path d="M38 51 C24 41 21 30 28 24 C32 21 36 23 38 27 C40 23 44 21 48 24 C55 30 52 41 38 51 Z" fill="#FFFFFF"/>
+  </g>
+</svg>

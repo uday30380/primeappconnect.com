@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF6E4"/>
+      <stop offset="100%" stop-color="#EFE7D6"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#20402C" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="150" cy="140" r="145" fill="#20402C" opacity="0.06"/>
+  <circle cx="675" cy="465" r="130" fill="#FA5E1D" opacity="0.09"/>
+  <!-- Main Analytics Board -->
+  <g transform="translate(115 115)" filter="url(#sh)">
+    <rect x="0" y="0" width="570" height="360" rx="22" fill="#FFFFFF" stroke="#D0CCB7" stroke-width="2"/>
+    <rect x="0" y="0" width="570" height="58" rx="22" fill="#20402C"/>
+    <rect x="0" y="36" width="570" height="22" fill="#20402C"/>
+    <circle cx="32" cy="29" r="6" fill="#FA5E1D"/>
+    <circle cx="54" cy="29" r="6" fill="#FEF6E4" opacity="0.55"/>
+    <circle cx="76" cy="29" r="6" fill="#FEF6E4" opacity="0.3"/>
+    <rect x="110" y="24" width="160" height="10" rx="5" fill="#FEF6E4" opacity="0.85"/>
+    <!-- Left KPI Strip -->
+    <rect x="28" y="82" width="160" height="72" rx="12" fill="#FEF6E4" stroke="#D0CCB7"/>
+    <rect x="44" y="99" width="60" height="8" rx="4" fill="#827E6A" opacity="0.55"/>
+    <rect x="44" y="117" width="96" height="18" rx="6" fill="#20402C"/>
+    <rect x="206" y="82" width="160" height="72" rx="12" fill="#FFF0E8" stroke="#FA5E1D" stroke-opacity="0.35"/>
+    <rect x="222" y="99" width="66" height="8" rx="4" fill="#D94A10" opacity="0.65"/>
+    <rect x="222" y="117" width="92" height="18" rx="6" fill="#FA5E1D"/>
+    <rect x="384" y="82" width="158" height="72" rx="12" fill="#FCF8EE" stroke="#D0CCB7"/>
+    <rect x="400" y="99" width="56" height="8" rx="4" fill="#827E6A" opacity="0.55"/>
+    <rect x="400" y="117" width="82" height="18" rx="6" fill="#20402C"/>
+    <!-- Rising Bar Chart -->
+    <rect x="28" y="176" width="514" height="156" rx="14" fill="#FCF8EE" stroke="#D0CCB7"/>
+    <line x1="56" y1="215" x2="516" y2="215" stroke="#D0CCB7" stroke-dasharray="6 6"/>
+    <line x1="56" y1="255" x2="516" y2="255" stroke="#D0CCB7" stroke-dasharray="6 6"/>
+    <line x1="56" y1="295" x2="516" y2="295" stroke="#D0CCB7"/>
+    <rect x="78" y="256" width="38" height="39" rx="6" fill="#20402C" opacity="0.35"/>
+    <rect x="142" y="238" width="38" height="57" rx="6" fill="#20402C" opacity="0.55"/>
+    <rect x="206" y="220" width="38" height="75" rx="6" fill="#20402C" opacity="0.75"/>
+    <rect x="270" y="232" width="38" height="63" rx="6" fill="#20402C"/>
+    <rect x="334" y="205" width="38" height="90" rx="6" fill="#FA5E1D" opacity="0.78"/>
+    <rect x="398" y="190" width="38" height="105" rx="6" fill="#FA5E1D"/>
+    <rect x="462" y="198" width="38" height="97" rx="6" fill="#20402C"/>
+    <!-- Smooth Growth Arrow -->
+    <path d="M90 250 C175 240, 260 218, 352 198 C400 186, 442 182, 488 184" stroke="#FA5E1D" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="488" cy="184" r="8" fill="#FA5E1D" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+  <!-- Floating Target Ring -->
+  <g transform="translate(625 75)" filter="url(#sh)">
+    <circle cx="52" cy="52" r="46" fill="#FFFFFF" stroke="#D0CCB7"/>
+    <circle cx="52" cy="52" r="32" fill="none" stroke="#20402C" stroke-width="8"/>
+    <circle cx="52" cy="52" r="14" fill="#FA5E1D"/>
+  </g>
+  <!-- Floating Megaphone Badge -->
+  <g transform="translate(56 410)" filter="url(#sh)">
+    <rect x="0" y="0" width="112" height="90" rx="18" fill="#20402C"/>
+    <polygon points="32,48 76,26 76,68 32,54" fill="#FA5E1D"/>
+    <rect x="24" y="45" width="12" height="12" rx="3" fill="#FEF6E4"/>
+    <rect x="36" y="55" width="8" height="16" rx="3" fill="#FEF6E4"/>
+    <path d="M84 36 C92 42 92 52 84 58" stroke="#FEF6E4" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

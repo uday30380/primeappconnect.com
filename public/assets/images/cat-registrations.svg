@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF6E4"/>
+      <stop offset="100%" stop-color="#EFE7D6"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#20402C" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="140" cy="490" r="160" fill="#20402C" opacity="0.06"/>
+  <circle cx="670" cy="120" r="130" fill="#FA5E1D" opacity="0.09"/>
+  <!-- Back Folder -->
+  <g transform="translate(150 110) rotate(-6)" filter="url(#sh)">
+    <path d="M0 32 L130 32 L152 0 L280 0 Q300 0 300 20 L300 320 Q300 340 280 340 L20 340 Q0 340 0 320 Z" fill="#D0CCB7"/>
+  </g>
+  <!-- Main Abstract Document Card (Zero fake text/seals) -->
+  <g transform="translate(185 110)" filter="url(#sh)">
+    <rect x="0" y="0" width="350" height="390" rx="18" fill="#FFFFFF" stroke="#D0CCB7" stroke-width="2"/>
+    <rect x="0" y="0" width="350" height="16" rx="8" fill="#20402C"/>
+    <!-- Abstract header bar -->
+    <rect x="38" y="48" width="120" height="14" rx="7" fill="#20402C"/>
+    <rect x="38" y="72" width="180" height="8" rx="4" fill="#D0CCB7"/>
+    <!-- Abstract document rows -->
+    <line x1="38" y1="108" x2="312" y2="108" stroke="#E5DFCC" stroke-width="2"/>
+    <rect x="38" y="132" width="18" height="18" rx="5" fill="#FA5E1D" opacity="0.18"/>
+    <path d="M43 141 L47 145 L53 137" stroke="#FA5E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="68" y="136" width="215" height="9" rx="4.5" fill="#20402C" opacity="0.72"/>
+    <rect x="38" y="172" width="18" height="18" rx="5" fill="#FA5E1D" opacity="0.18"/>
+    <path d="M43 181 L47 185 L53 177" stroke="#FA5E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="68" y="176" width="190" height="9" rx="4.5" fill="#20402C" opacity="0.58"/>
+    <rect x="38" y="212" width="18" height="18" rx="5" fill="#FA5E1D" opacity="0.18"/>
+    <path d="M43 221 L47 225 L53 217" stroke="#FA5E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="68" y="216" width="230" height="9" rx="4.5" fill="#20402C" opacity="0.52"/>
+    <rect x="38" y="252" width="18" height="18" rx="5" fill="#20402C" opacity="0.14"/>
+    <rect x="68" y="256" width="165" height="9" rx="4.5" fill="#D0CCB7"/>
+    <!-- Signature wave line -->
+    <line x1="38" y1="330" x2="180" y2="330" stroke="#D0CCB7" stroke-width="2"/>
+    <path d="M48 318 C64 294, 78 328, 96 310 C112 294, 130 326, 154 306" stroke="#20402C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Embossed Approval Seal Badge -->
+  <g transform="translate(475 235)" filter="url(#sh)">
+    <polygon points="48,118 28,195 58,176 74,200 94,118" fill="#FA5E1D"/>
+    <polygon points="94,118 114,195 84,176 68,200 48,118" fill="#D94A10"/>
+    <circle cx="71" cy="74" r="64" fill="#20402C"/>
+    <circle cx="71" cy="74" r="50" fill="none" stroke="#FEF6E4" stroke-width="3" stroke-dasharray="6 5" opacity="0.6"/>
+    <circle cx="71" cy="74" r="36" fill="#FA5E1D"/>
+    <path d="M55 75 L66 86 L89 62" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
