@@ -35,20 +35,20 @@ export function PrivacyPolicyPage() {
       updated="1 January 2026"
       sections={[
         {
-          heading: '1. Information We Collect',
-          body: 'When you register, place an order, or submit an enquiry on PRIMEAPPCONNECT, we collect your name, email address, phone/WhatsApp number, business details, and project requirements (such as brand assets, content briefs, or KYC documents required for statutory business registrations).',
+          heading: '1. Data Collected',
+          body: 'Name, email, phone, business info, project briefs, and filing documents.',
         },
         {
-          heading: '2. Payment Security (Razorpay)',
-          body: 'All online payments are processed securely through Razorpay. PRIMEAPPCONNECT does not store your credit/debit card numbers, CVV, UPI PINs, or net-banking credentials on our servers.',
+          heading: '2. Payments',
+          body: 'Processed securely by Razorpay. We never store card, CVV, or UPI PIN data.',
         },
         {
-          heading: '3. Use of Registration Documents',
-          body: 'Documents submitted for Udyam, FSSAI, GST, Trademark, LLP, or Private Limited Company filings are used strictly for preparing and submitting applications with relevant Government of India portals and authorized CA/CS professionals.',
+          heading: '3. Registration Docs',
+          body: 'Used strictly for official portal filings and CA/CS processing.',
         },
         {
-          heading: '4. Data Protection & Requests',
-          body: `Customer data is stored securely in Firebase with role-based access rules. To request corrections or deletion, contact ${settings.supportEmail}.`,
+          heading: '4. Deletion Requests',
+          body: `Email ${settings.supportEmail} for corrections or account removal.`,
         },
       ]}
     />
@@ -62,20 +62,20 @@ export function TermsConditionsPage() {
       updated="1 January 2026"
       sections={[
         {
-          heading: '1. Service Scope & Deliverables',
-          body: 'Each service listed on PRIMEAPPCONNECT includes the specific features, file formats, revisions, and timelines displayed on its product card. Custom features, third-party API licenses, domain/hosting renewals, and app store developer account fees are billed separately unless explicitly stated.',
+          heading: '1. Service Scope',
+          body: 'Deliverables match each product card. Domains, hosting, store accounts & 3rd-party APIs are billed separately.',
         },
         {
-          heading: '2. Digital Marketing & Advertising Spend',
-          body: 'Monthly Digital Marketing packages clearly separate management charges from included advertising budget. Any advertising spend beyond the included allocation requires prior written customer approval. PRIMEAPPCONNECT does not advertise or offer unlimited ads or unlimited campaigns.',
+          heading: '2. Ad Spend',
+          body: 'Marketing packages separate management fees from included ad budgets. Extra spend needs approval. No unlimited ads.',
         },
         {
-          heading: '3. Business Registrations & Statutory Compliance',
-          body: 'Professional and CA service charges are displayed separately from statutory government fees wherever applicable. Registration approvals depend on applicant eligibility, accurate documentation, and applicable Government of India regulations; PRIMEAPPCONNECT does not guarantee statutory approval.',
+          heading: '3. Business Registrations',
+          body: 'CA fees and statutory govt fees are listed separately. Approval depends on eligibility & regulations.',
         },
         {
-          heading: '4. Payment Verification & Fulfillment',
-          body: 'Orders are marked Payment Successful and queued for production only after verified cryptographic confirmation from Razorpay via our server-side verification workflow.',
+          heading: '4. Payment Verification',
+          body: 'Orders start only after server-verified Razorpay confirmation.',
         },
       ]}
     />
@@ -90,20 +90,20 @@ export function RefundPolicyPage() {
       updated="1 January 2026"
       sections={[
         {
-          heading: '1. Cancellation Before Work Begins',
-          body: 'Orders cancelled within 24 hours of placement and before status changes to “Work in Progress” are eligible for a 100% refund to the original Razorpay payment method.',
+          heading: '1. Before Work Starts',
+          body: '100% refund if cancelled within 24 hours and before Work in Progress.',
         },
         {
-          heading: '2. Work in Progress & Milestone Refunds',
-          body: 'Once design, development, video editing, or CA filing work has commenced, refunds are calculated proportionally based on uncompleted milestones. Completed and delivered digital assets (including logo design starter tiers delivered as-is) are non-refundable.',
+          heading: '2. In Progress / Delivered',
+          body: 'Partial refund for uncompleted milestones. Delivered digital files are non-refundable.',
         },
         {
-          heading: '3. Statutory Government Fees & Ad Spend',
-          body: 'Statutory government fees already remitted to MCA, GST, FSSAI, or Trademark portals, and advertising spend already deployed on Meta or Google Ads, are strictly non-refundable.',
+          heading: '3. Govt Fees & Ad Spend',
+          body: 'Statutory fees already remitted and deployed Meta/Google ad spend are non-refundable.',
         },
         {
-          heading: '4. Refund Processing Timeline',
-          body: `Approved refunds are initiated via Razorpay within 5–7 business days. For cancellation or refund requests, email ${settings.supportEmail} with your Order ID.`,
+          heading: '4. Timeline',
+          body: `Processed via Razorpay in 5–7 business days. Contact ${settings.supportEmail}.`,
         },
       ]}
     />

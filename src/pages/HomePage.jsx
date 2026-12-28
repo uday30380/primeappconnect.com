@@ -11,22 +11,22 @@ import {
   CreditCard,
   Activity,
   Headphones,
-  CheckCircle2,
   Star,
   Send,
   ChevronDown,
-  Zap,
-  Sparkles,
   FileBadge2,
+  MousePointerClick,
+  ShoppingCart,
+  Lock,
 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
-import { FAQS } from '../data/catalog';
 import { formatINR } from '../lib/format';
 import ProductCard from '../components/ProductCard';
 import ProductDetailModal from '../components/ProductDetailModal';
+import { PieChart3D, BarChart3D, Card3D } from '../components/Charts3D';
 
 const CAT_ICON_MAP = {
   Globe,
@@ -35,6 +35,14 @@ const CAT_ICON_MAP = {
   Clapperboard,
   Landmark,
 };
+
+const SHORT_FAQS = [
+  { q: 'How do I share requirements?', a: 'Enter briefs inside Cart or after checkout in My Orders.' },
+  { q: 'Are ad budgets included?', a: 'Management fee & ad spend are split separately. Extra spend needs approval.' },
+  { q: 'Are govt fees included?', a: 'CA fees and statutory govt fees are listed separately. Approval depends on eligibility.' },
+  { q: 'What is in ₹9–₹19 logos?', a: 'Limited PNG/JPEG starter files (0–1 revision). Vectors included in ₹29–₹39.' },
+  { q: 'How are payments verified?', a: 'Razorpay UPI/Card/NetBanking with server-side signature check.' },
+];
 
 export default function HomePage() {
   const { products, categories, settings } = useCatalog();
@@ -52,17 +60,47 @@ export default function HomePage() {
   });
   const [enquiryState, setEnquiryState] = useState({ loading: false, done: false, error: '' });
 
-  const bestSellers = useMemo(
-    () => products.filter((p) => p.bestSeller).slice(0, 6),
-    [products]
-  );
+  const bestSellers = useMemo(() => products.filter((p) => p.bestSeller).slice(0, 6), [products]);
 
   const displayedProducts = useMemo(() => {
     if (activeTab === 'bestsellers') return bestSellers;
     return products.filter((p) => p.category === activeTab);
   }, [activeTab, bestSellers, products]);
 
+  // 3D Chart data derived live from CatalogContext
+  const pieData = useMemo(
+    () =>
+      categories.map((cat) => ({
+        label: cat.shortName,
+        value: products.filter((p) => p.category === cat.id).length,
+      })),
+    [categories, products]
+  );
+
+  const barData = useMemo(() => {
+    const minOf = (list, fb) =>
+      list.length ? Math.min(...list.map((p) => Number(p.price || 0))) : fb;
+    return [
+      { label: 'Logo', value: minOf(products.filter((p) => p.subcategory === 'logo-design'), 9) },
+      { label: 'Video', value: minOf(products.filter((p) => p.subcategory === 'video-editing'), 199) },
+      { label: 'Legal', value: minOf(products.filter((p) => p.category === 'business-registrations'), 999) },
+      { label: 'Web', value: minOf(products.filter((p) => p.category === 'website-development'), 4999) },
+      { label: 'Mktg', value: minOf(products.filter((p) => p.category === 'digital-marketing'), 7999) },
+      { label: 'Apps', value: minOf(products.filter((p) => p.category === 'mobile-app-development'), 30000) },
+    ];
+  }, [products]);
+
   const activeCategoryObj = categories.find((c) => c.id === activeTab);
+  const compactNotice =
+    activeTab === 'digital-marketing'
+      ? 'Management fee & ad spend shown separately · Extra spend requires approval.'
+      : activeTab === 'business-registrations'
+        ? 'CA fee & statutory govt fee shown separately · Approval depends on eligibility.'
+        : activeTab === 'mobile-app-development'
+          ? 'Android & iOS + Admin Panel · Third-party APIs billed extra.'
+          : activeTab === 'video-logo-design'
+            ? '₹9–₹19 logos: PNG/JPEG starter · ₹29–₹39: SVG/AI vector kit.'
+            : null;
 
   const handleAddToCart = (product, options) => addItem(product, options, true);
   const handleBuyNow = (product, options) => {
@@ -74,12 +112,7 @@ export default function HomePage() {
     e.preventDefault();
     setEnquiryState({ loading: true, done: false, error: '' });
     if (!isFirebaseConfigured || !db) {
-      setEnquiryState({
-        loading: false,
-        done: false,
-        error:
-          'Firebase is not connected yet. Configure .env.local to save enquiries, or reach us directly via WhatsApp/Email below.',
-      });
+      setEnquiryState({ loading: false, done: false, error: 'Connect Firebase to submit enquiries.' });
       return;
     }
     try {
@@ -92,95 +125,79 @@ export default function HomePage() {
       setEnquiry({ name: '', phone: '', email: '', service: 'Website Development', message: '' });
       setEnquiryState({ loading: false, done: true, error: '' });
     } catch (err) {
-      setEnquiryState({ loading: false, done: false, error: err.message || 'Failed to send enquiry.' });
+      setEnquiryState({ loading: false, done: false, error: err.message || 'Failed to send.' });
     }
   }
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO SECTION — Warm Cream Wave + Forest Green & Flame Orange */}
+      {/* 1. MINIMAL HERO + FLOATING 3D KPI CARDS */}
       <section className="brand-wave-bg border-b border-light-outline-variant">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 flex flex-col gap-5 items-start">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange-soft border border-brand-orange/30 text-brand-orange-dark text-label-sm">
-                  <Zap className="w-3.5 h-3.5" />
-                  {settings.heroPromoBadge}
-                </span>
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-success-container text-on-success-container text-label-sm">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Transparent Pricing
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-light-outline-variant text-brand-orange-dark text-label-sm shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-brand-orange" />
+                IT Services Marketplace
+              </span>
 
               <h1 className="font-headline text-display-lg-mobile lg:text-display-lg text-brand-forest tracking-tight">
                 {settings.heroHeadline}
               </h1>
 
-              <p className="text-body-lg text-light-on-surface-variant max-w-prose">
-                {settings.heroSubtitle}
+              <p className="text-body-lg text-light-on-surface-variant max-w-lg">
+                Websites, apps, marketing, creative &amp; registrations — priced upfront.
               </p>
-
-              {settings.heroPromoOffer && (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-white/85 border border-light-outline-variant text-body-sm text-brand-forest">
-                  <Sparkles className="w-4 h-4 text-brand-orange shrink-0" />
-                  <span>{settings.heroPromoOffer}</span>
-                </div>
-              )}
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href="#catalog"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-brand-orange text-white hover:bg-brand-orange-dark shadow-cta text-label-lg transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-brand-orange text-white hover:bg-brand-orange-dark shadow-cta text-label-lg transition-colors"
                 >
                   <span>Explore Services</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <a
                   href="#process"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-brand-forest text-white hover:bg-brand-forest-dark text-label-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-brand-forest text-white hover:bg-brand-forest-dark text-label-lg transition-colors"
                 >
                   <span>Get Started</span>
                 </a>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 pt-4 w-full border-t border-light-outline-variant">
-                <div>
+              {/* 3 Compact 3D KPI Mini-Cards */}
+              <div className="grid grid-cols-3 gap-3 pt-3 w-full max-w-md">
+                <Card3D className="p-3 text-center">
                   <span className="font-mono text-headline-sm font-bold text-brand-forest tabular-nums block">
                     {products.length}
                   </span>
-                  <span className="text-body-sm text-light-on-surface-variant">Fixed-price services</span>
-                </div>
-                <div>
-                  <span className="font-mono text-headline-sm font-bold text-brand-forest tabular-nums block">
-                    5
-                  </span>
-                  <span className="text-body-sm text-light-on-surface-variant">Core categories</span>
-                </div>
-                <div>
+                  <span className="text-[11px] text-light-on-surface-variant">Services</span>
+                </Card3D>
+                <Card3D className="p-3 text-center">
                   <span className="font-mono text-headline-sm font-bold text-brand-orange-dark tabular-nums block">
-                    100%
+                    {categories.length}
                   </span>
-                  <span className="text-body-sm text-light-on-surface-variant">Online checkout</span>
-                </div>
+                  <span className="text-[11px] text-light-on-surface-variant">Categories</span>
+                </Card3D>
+                <Card3D className="p-3 text-center">
+                  <span className="font-mono text-headline-sm font-bold text-brand-forest tabular-nums block">
+                    ₹9+
+                  </span>
+                  <span className="text-[11px] text-light-on-surface-variant">Starting</span>
+                </Card3D>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-lg bg-white border border-light-outline-variant overflow-hidden shadow-card">
+            <div className="lg:col-span-6 stage-3d">
+              <div className="iso-float rounded-xl bg-white border border-light-outline-variant overflow-hidden shadow-card">
                 <img
                   src="/assets/images/hero-marketplace.jpg"
-                  alt="PRIMEAPPCONNECT digital services platform showcasing web, mobile, marketing, and business solutions"
+                  alt="PRIMEAPPCONNECT 3D Digital Services Marketplace"
                   className="w-full aspect-[16/9] object-cover"
                 />
-                <div className="px-4 py-3 bg-brand-cream border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-label-md text-brand-forest">
-                    Websites · Apps · Marketing · Creative · Registrations
-                  </span>
-                  <span className="font-mono text-mono-sm font-semibold text-brand-orange-dark">
-                    Starting ₹9
-                  </span>
+                <div className="px-4 py-2.5 bg-brand-cream border-t border-light-outline-variant flex items-center justify-between text-label-sm">
+                  <span className="text-brand-forest">Web · Apps · Ads · Design · Legal</span>
+                  <span className="font-mono text-brand-orange-dark">PRIME10 → 10% Off</span>
                 </div>
               </div>
             </div>
@@ -188,29 +205,50 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. FEATURED SERVICES — ALL 5 CATEGORIES */}
-      <section className="bg-white border-b border-light-outline-variant">
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 lg:py-14 flex flex-col gap-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div>
-              <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Browse by Category</span>
-              <h2 className="font-headline text-headline-lg text-brand-forest mt-1">
-                Featured Service Categories
-              </h2>
-              <p className="text-body-md text-light-on-surface-variant mt-1">
-                Select any category to explore individual packages with transparent pricing and instant cart checkout.
-              </p>
+      {/* 2. 3D VISUAL OVERVIEW — PIE CHART + BAR CHART */}
+      <section className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <Card3D className="lg:col-span-6 p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-headline-sm text-brand-forest">Service Mix</h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-brand-orange-soft text-brand-orange-dark text-label-sm font-mono">
+                {products.length} Total
+              </span>
             </div>
-            <Link
-              to="/services"
-              className="inline-flex items-center gap-1.5 text-label-lg text-brand-orange-dark hover:text-brand-forest transition-colors shrink-0"
-            >
-              <span>View All Services</span>
-              <ArrowRight className="w-4 h-4" />
+            <PieChart3D
+              data={pieData}
+              centerValue={String(products.length)}
+              centerLabel="Services"
+              formatValue={(v) => `${v} items`}
+            />
+          </Card3D>
+
+          <Card3D className="lg:col-span-6 p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-headline-sm text-brand-forest">Starting Price Scale</h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-brand-cream text-brand-forest text-label-sm font-mono">
+                INR (₹)
+              </span>
+            </div>
+            <BarChart3D
+              data={barData}
+              formatValue={(v) => (v >= 1000 ? `₹${Math.round(v / 1000)}k` : `₹${v}`)}
+            />
+          </Card3D>
+        </div>
+      </section>
+
+      {/* 3. FIVE 3D CATEGORY CARDS */}
+      <section className="bg-brand-cream/70 border-y border-light-outline-variant">
+        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 flex flex-col gap-6">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="font-headline text-headline-lg text-brand-forest">Categories</h2>
+            <Link to="/services" className="inline-flex items-center gap-1 text-label-lg text-brand-orange-dark hover:text-brand-forest">
+              All Services <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
             {categories.map((cat) => {
               const Icon = CAT_ICON_MAP[cat.icon] || Globe;
               const catItems = products.filter((p) => p.category === cat.id);
@@ -218,26 +256,20 @@ export default function HomePage() {
                 ? Math.min(...catItems.map((p) => Number(p.price || 0)))
                 : cat.startingPrice;
               return (
-                <Link
-                  key={cat.id}
-                  to={cat.route}
-                  className="group h-full bg-brand-cream-soft border border-light-outline-variant rounded p-4 flex flex-col justify-between gap-4 hover:border-brand-orange hover:bg-white hover:shadow-card transition-all"
-                >
-                  <div className="flex flex-col gap-3">
-                    <span className="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-brand-forest text-brand-cream group-hover:bg-brand-orange transition-colors">
+                <Link key={cat.id} to={cat.route} className="group h-full">
+                  <Card3D className="h-full p-5 flex flex-col justify-between gap-5">
+                    <span className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-brand-forest text-brand-cream group-hover:bg-brand-orange transition-colors shadow-sm">
                       <Icon className="w-5 h-5" />
                     </span>
-                    <h3 className="font-headline text-title-md text-brand-forest group-hover:text-brand-orange-dark transition-colors">
-                      {cat.name}
-                    </h3>
-                    <p className="text-body-sm text-light-on-surface-variant">{cat.description}</p>
-                  </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-light-outline-variant/70">
-                    <span className="font-mono text-mono-sm text-brand-orange-dark tabular-nums">
-                      {catItems.length} · From {formatINR(minPrice)}{cat.unit}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-brand-forest group-hover:translate-x-0.5 transition-transform" />
-                  </div>
+                    <div>
+                      <h3 className="font-headline text-title-md text-brand-forest group-hover:text-brand-orange-dark transition-colors">
+                        {cat.shortName}
+                      </h3>
+                      <p className="font-mono text-mono-sm text-brand-orange-dark tabular-nums mt-1">
+                        {catItems.length} · ₹{minPrice.toLocaleString('en-IN')}{cat.unit}
+                      </p>
+                    </div>
+                  </Card3D>
                 </Link>
               );
             })}
@@ -245,71 +277,48 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. POPULAR SERVICES & BEST SELLING PRODUCTS */}
-      <section id="catalog" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12 lg:py-14 flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
-            <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Online Service Storefront</span>
-            <h2 className="font-headline text-headline-lg text-brand-forest mt-1">
-              Popular &amp; Best Selling Products
-            </h2>
-            <p className="text-body-md text-light-on-surface-variant mt-1">
-              Inspect exact deliverables, compare prices, and add multiple services to one cart.
-            </p>
-          </div>
-          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-            Showing {displayedProducts.length} service{displayedProducts.length === 1 ? '' : 's'}
-          </span>
-        </div>
-
-        {/* Category Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Service Categories"
-          className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-4"
-        >
-          <button
-            role="tab"
-            aria-selected={activeTab === 'bestsellers'}
-            onClick={() => setActiveTab('bestsellers')}
-            className={`px-4 py-2 rounded-full text-label-md transition-colors ${
-              activeTab === 'bestsellers'
-                ? 'bg-brand-orange text-white'
-                : 'bg-white text-light-on-surface-variant border border-light-outline-variant hover:bg-brand-cream'
-            }`}
-          >
-            Best Sellers ({bestSellers.length})
-          </button>
-          {categories.map((cat) => {
-            const count = products.filter((p) => p.category === cat.id).length;
-            const active = activeTab === cat.id;
-            return (
+      {/* 4. BEST SELLERS & CATALOG */}
+      <section id="catalog" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12 flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-headline text-headline-lg text-brand-forest">Popular Services</h2>
+          <div role="tablist" className="flex flex-wrap gap-2">
+            <button
+              role="tab"
+              aria-selected={activeTab === 'bestsellers'}
+              onClick={() => setActiveTab('bestsellers')}
+              className={`px-3.5 py-1.5 rounded-full text-label-md transition-colors ${
+                activeTab === 'bestsellers'
+                  ? 'bg-brand-orange text-white'
+                  : 'bg-white border border-light-outline-variant hover:bg-brand-cream'
+              }`}
+            >
+              Best Sellers
+            </button>
+            {categories.map((cat) => (
               <button
                 key={cat.id}
                 role="tab"
-                aria-selected={active}
+                aria-selected={activeTab === cat.id}
                 onClick={() => setActiveTab(cat.id)}
-                className={`px-4 py-2 rounded-full text-label-md transition-colors ${
-                  active
+                className={`px-3.5 py-1.5 rounded-full text-label-md transition-colors ${
+                  activeTab === cat.id
                     ? 'bg-brand-forest text-white'
-                    : 'bg-white text-light-on-surface-variant border border-light-outline-variant hover:bg-brand-cream'
+                    : 'bg-white border border-light-outline-variant hover:bg-brand-cream'
                 }`}
               >
-                {cat.shortName} ({count})
+                {cat.shortName}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        {/* Category Disclosure Banner */}
-        {activeCategoryObj?.notice && (
-          <div className="rounded bg-brand-orange-soft border border-brand-orange/30 p-4 flex items-start gap-2.5 text-body-sm text-brand-forest">
-            <ShieldCheck className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-            <p>{activeCategoryObj.notice}</p>
+        {compactNotice && (
+          <div className="rounded-sm bg-brand-orange-soft border border-brand-orange/30 px-4 py-2 text-body-sm text-brand-forest flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-brand-orange shrink-0" />
+            <span>{compactNotice}</span>
           </div>
         )}
 
-        {/* Product Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {displayedProducts.map((product) => (
             <ProductCard
@@ -323,335 +332,208 @@ export default function HomePage() {
         </div>
 
         {activeCategoryObj && (
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center">
             <Link
               to={activeCategoryObj.route}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm border border-brand-forest text-brand-forest hover:bg-brand-forest hover:text-white text-label-lg transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-brand-forest text-brand-forest hover:bg-brand-forest hover:text-white text-label-md transition-colors"
             >
-              <span>Open Full {activeCategoryObj.name} Page</span>
-              <ArrowRight className="w-4 h-4" />
+              View {activeCategoryObj.name} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         )}
       </section>
 
-      {/* 4. SIMPLE 3-STEP PROCESS */}
+      {/* 5. 3D PROCESS CARDS */}
       <section id="process" className="bg-brand-forest text-brand-cream border-y-4 border-brand-orange">
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 lg:py-14 flex flex-col gap-8">
-          <div className="flex flex-col gap-1">
-            <span className="text-label-sm uppercase text-brand-orange tracking-wider">Simple E-Commerce Flow</span>
-            <h2 className="font-headline text-headline-lg text-white">How PRIMEAPPCONNECT Works</h2>
-            <p className="text-body-md text-brand-cream/85">
-              Purchase professional IT, marketing, creative, and registration services as easily as shopping online.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 flex flex-col gap-6">
+          <h2 className="font-headline text-headline-lg text-white">3 Simple Steps</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              {
-                step: '1',
-                title: 'Choose Service',
-                desc: 'Browse all five categories, compare transparent deliverables, ad budgets, or statutory fees.',
-              },
-              {
-                step: '2',
-                title: 'Add to Cart',
-                desc: 'Combine multiple services in one cart, apply coupons, and share your project requirements.',
-              },
-              {
-                step: '3',
-                title: 'Complete Payment',
-                desc: 'Pay securely via Razorpay (UPI, Debit/Credit Card, Net Banking) and track order milestones live.',
-              },
-            ].map((item) => (
-              <div
-                key={item.step}
-                className="bg-brand-forest-dark border border-brand-sage/25 rounded p-6 flex flex-col gap-3"
-              >
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-orange text-white font-mono text-title-md font-bold">
-                  {item.step}
-                </span>
-                <h3 className="font-headline text-headline-sm text-white">{item.title}</h3>
-                <p className="text-body-md text-brand-cream/80">{item.desc}</p>
-              </div>
-            ))}
+              { step: '01', title: 'Choose Service', icon: MousePointerClick },
+              { step: '02', title: 'Add to Cart', icon: ShoppingCart },
+              { step: '03', title: 'Complete Payment', icon: Lock },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Card3D key={item.step} variant="forest" className="p-6 flex items-center justify-between gap-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-mono text-label-md text-brand-orange">{item.step}</span>
+                    <h3 className="font-headline text-headline-sm text-white">{item.title}</h3>
+                  </div>
+                  <span className="w-12 h-12 rounded-xl bg-brand-orange text-white flex items-center justify-center shrink-0 shadow-cta">
+                    <Icon className="w-6 h-6" />
+                  </span>
+                </Card3D>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 5. WHY CHOOSE US & UDYAM MSME TRUST SECTION */}
-      <section id="trust" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 flex flex-col gap-5">
-            <div>
-              <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Built for Trust</span>
-              <h2 className="font-headline text-headline-lg text-brand-forest mt-1">
-                Why Choose PRIMEAPPCONNECT
-              </h2>
-              <p className="text-body-md text-light-on-surface-variant mt-1">
-                Designed for business owners, startups, students, and enterprises who want predictable pricing without agency delays.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                {
-                  icon: CreditCard,
-                  title: 'No Hidden Charges',
-                  desc: 'Ad budgets and statutory government fees are itemized separately before checkout.',
-                },
-                {
-                  icon: Activity,
-                  title: 'Live Order Tracking',
-                  desc: 'Follow every order across 6 clear stages from Order Received to Delivered.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Verified Gateway Checkout',
-                  desc: 'Orders are marked paid only after server-side Razorpay signature verification.',
-                },
-                {
-                  icon: Headphones,
-                  title: 'Dedicated Support',
-                  desc: 'Direct WhatsApp, email, and customer dashboard support from start to finish.',
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="bg-white border border-light-outline-variant rounded p-4 flex flex-col gap-2">
-                    <span className="w-9 h-9 rounded-sm bg-brand-orange-soft text-brand-orange-dark flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <h3 className="font-headline text-title-md text-brand-forest">{item.title}</h3>
-                    <p className="text-body-sm text-light-on-surface-variant">{item.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
+      {/* 6. WHY CHOOSE US + UDYAM 3D CARD */}
+      <section id="trust" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              { icon: CreditCard, label: 'Upfront Pricing' },
+              { icon: Activity, label: '6-Step Tracking' },
+              { icon: ShieldCheck, label: 'Verified Razorpay' },
+              { icon: Headphones, label: 'Direct Support' },
+            ].map((f) => {
+              const Icon = f.icon;
+              return (
+                <Card3D key={f.label} className="p-5 flex flex-col items-center text-center justify-center gap-3">
+                  <span className="w-11 h-11 rounded-lg bg-brand-orange-soft text-brand-orange-dark flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <span className="font-headline text-label-lg text-brand-forest">{f.label}</span>
+                </Card3D>
+              );
+            })}
           </div>
 
-          {/* Udyam MSME Trust Card */}
-          <div className="lg:col-span-5 bg-brand-cream border-2 border-brand-forest/20 rounded-lg p-6 flex flex-col gap-4">
+          <Card3D variant="forest" className="lg:col-span-4 p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded bg-brand-forest text-brand-cream flex items-center justify-center shrink-0">
-                <FileBadge2 className="w-6 h-6 text-brand-orange" />
+              <span className="w-10 h-10 rounded-lg bg-brand-orange text-white flex items-center justify-center shrink-0">
+                <FileBadge2 className="w-5 h-5" />
               </span>
               <div>
-                <h3 className="font-headline text-title-md text-brand-forest">
-                  Udyam Registered – MSME Government of India
-                </h3>
-                <p className="text-body-sm text-light-on-surface-variant">Official Enterprise Trust &amp; Compliance</p>
+                <h3 className="font-headline text-title-md text-white">Udyam MSME</h3>
+                <p className="text-[11px] text-brand-cream/75">Government of India</p>
               </div>
             </div>
-
-            <div className="bg-white border border-light-outline-variant rounded p-4 flex flex-col gap-2">
-              <span className="text-label-sm uppercase text-light-on-surface-variant">Registration Number</span>
-              <span className="font-mono text-mono-md text-brand-forest break-all">
-                {settings.udyamVerified ? settings.udyamNumber : 'UDYAM-XX-00-XXXXXXX (Pending Verification Display)'}
-              </span>
-              <p className="text-body-sm text-light-on-surface-variant">
-                {settings.udyamVerified
-                  ? 'Verified MSME registration certificate is available for viewing below.'
-                  : 'Only the verified registration number and official certificate will be displayed once verification is completed in Admin Settings.'}
-              </p>
+            <div className="rounded bg-white/10 px-3 py-2 font-mono text-xs text-brand-cream truncate">
+              {settings.udyamVerified ? settings.udyamNumber : 'UDYAM-XX-00-XXXXXXX (Pending)'}
             </div>
-
             {settings.udyamVerified && settings.udyamCertificateUrl ? (
               <a
                 href={settings.udyamCertificateUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-brand-forest text-white text-label-md hover:bg-brand-forest-dark"
+                className="text-center py-2 rounded-sm bg-brand-orange text-white text-label-sm hover:bg-brand-orange-dark"
               >
-                <FileBadge2 className="w-4 h-4" />
-                <span>View Official Udyam Certificate</span>
+                View Certificate
               </a>
             ) : (
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm border border-brand-forest text-brand-forest bg-white hover:bg-brand-forest hover:text-white text-label-md transition-colors"
-              >
-                <span>Request Verification Copy</span>
+              <Link to="/about" className="text-label-sm text-brand-orange hover:underline">
+                Trust Details →
               </Link>
             )}
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-body-sm">
-              <span className="px-2.5 py-1 rounded-full bg-success-container text-on-success-container text-label-sm">
-                256-Bit SSL · Razorpay Secured
-              </span>
-              <Link to="/about" className="text-brand-orange-dark font-semibold hover:underline">
-                Learn About Us →
-              </Link>
-            </div>
-          </div>
+          </Card3D>
         </div>
       </section>
 
-      {/* 6. CUSTOMER TESTIMONIALS */}
-      <section className="bg-brand-cream border-y border-light-outline-variant">
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 lg:py-14 flex flex-col gap-6">
-          <div>
-            <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Client Stories</span>
-            <h2 className="font-headline text-headline-lg text-brand-forest mt-1">Trusted by Growing Businesses</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* 7. MINIMAL TESTIMONIALS */}
+      <section className="bg-brand-cream/70 border-y border-light-outline-variant">
+        <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-12 flex flex-col gap-5">
+          <h2 className="font-headline text-headline-lg text-brand-forest">Client Reviews</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {(settings.testimonials || []).map((t, i) => (
-              <article
-                key={t.id || i}
-                className="bg-white border border-light-outline-variant rounded p-6 flex flex-col justify-between gap-4"
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-0.5 text-brand-orange">
-                    {Array.from({ length: t.rating || 5 }).map((_, sIdx) => (
-                      <Star key={sIdx} className="w-4 h-4 fill-brand-orange" />
+              <Card3D key={t.id || i} className="p-5 flex flex-col justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                  <div className="flex gap-0.5 text-brand-orange">
+                    {Array.from({ length: t.rating || 5 }).map((_, k) => (
+                      <Star key={k} className="w-3.5 h-3.5 fill-brand-orange" />
                     ))}
                   </div>
-                  <p className="text-body-md text-light-on-surface leading-relaxed">“{t.quote}”</p>
+                  <p className="text-body-sm text-light-on-surface leading-relaxed">“{t.quote}”</p>
                 </div>
-                <div className="pt-3 border-t border-light-outline-variant">
-                  <p className="font-headline text-label-lg text-brand-forest">{t.author}</p>
-                  <p className="text-body-sm text-light-on-surface-variant">{t.role}</p>
+                <div className="border-t border-light-outline-variant/60 pt-2.5 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-brand-forest">{t.author}</span>
+                  <span className="text-light-on-surface-variant">{t.role}</span>
                 </div>
-              </article>
+              </Card3D>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. FAQ & CONTACT ENQUIRY */}
-      <section id="faq" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* FAQs */}
-          <div className="lg:col-span-6 flex flex-col gap-4">
-            <div>
-              <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Need Answers?</span>
-              <h2 className="font-headline text-headline-lg text-brand-forest mt-1">
-                Frequently Asked Questions
-              </h2>
-            </div>
-            <div className="flex flex-col gap-3">
-              {FAQS.map((item, idx) => (
-                <details
-                  key={idx}
-                  open={idx === 0}
-                  className="group bg-white border border-light-outline-variant rounded p-4"
-                >
-                  <summary className="font-headline text-title-md text-brand-forest cursor-pointer list-none flex items-center justify-between gap-3">
-                    <span>{item.q}</span>
-                    <ChevronDown className="w-4 h-4 text-brand-orange shrink-0 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="text-body-md text-light-on-surface-variant pt-2.5 leading-relaxed">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
+      {/* 8. COMPACT FAQ & ENQUIRY */}
+      <section id="faq" className="max-w-[1280px] w-full mx-auto px-4 lg:px-6 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <h2 className="font-headline text-headline-md text-brand-forest mb-1">FAQ</h2>
+            {SHORT_FAQS.map((item, idx) => (
+              <details key={idx} open={idx === 0} className="group bg-white border border-light-outline-variant rounded-lg p-3.5">
+                <summary className="font-headline text-label-lg text-brand-forest cursor-pointer list-none flex items-center justify-between gap-2">
+                  <span>{item.q}</span>
+                  <ChevronDown className="w-4 h-4 text-brand-orange shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="text-body-sm text-light-on-surface-variant pt-2">{item.a}</p>
+              </details>
+            ))}
           </div>
 
-          {/* Enquiry Box */}
-          <div className="lg:col-span-6 bg-white border border-light-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
-            <div>
-              <span className="text-label-sm uppercase text-brand-orange-dark tracking-wider">Quick Consultation</span>
-              <h2 className="font-headline text-headline-md text-brand-forest mt-1">Contact &amp; Enquiry</h2>
-              <p className="text-body-sm text-light-on-surface-variant mt-1">
-                Questions about custom app add-ons, ad budgets, or registration eligibility? Send us a message.
-              </p>
-            </div>
-
+          <Card3D className="lg:col-span-6 p-6 flex flex-col gap-4">
+            <h2 className="font-headline text-headline-md text-brand-forest">Quick Enquiry</h2>
             <form onSubmit={handleEnquirySubmit} className="flex flex-col gap-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="text-label-md text-brand-forest">Full Name *</span>
-                  <input
-                    required
-                    type="text"
-                    value={enquiry.name}
-                    onChange={(e) => setEnquiry({ ...enquiry, name: e.target.value })}
-                    placeholder="Priya Sharma"
-                    className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-md focus:outline-none focus:border-brand-orange"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="text-label-md text-brand-forest">Phone / WhatsApp *</span>
-                  <input
-                    required
-                    type="tel"
-                    value={enquiry.phone}
-                    onChange={(e) => setEnquiry({ ...enquiry, phone: e.target.value })}
-                    placeholder="+91 98765 43210"
-                    className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-md focus:outline-none focus:border-brand-orange"
-                  />
-                </label>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="text-label-md text-brand-forest">Email Address *</span>
-                  <input
-                    required
-                    type="email"
-                    value={enquiry.email}
-                    onChange={(e) => setEnquiry({ ...enquiry, email: e.target.value })}
-                    placeholder="priya@company.in"
-                    className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-md focus:outline-none focus:border-brand-orange"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="text-label-md text-brand-forest">Service Interested In</span>
-                  <select
-                    value={enquiry.service}
-                    onChange={(e) => setEnquiry({ ...enquiry, service: e.target.value })}
-                    className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-md focus:outline-none focus:border-brand-orange"
-                  >
-                    <option>Website Development</option>
-                    <option>Mobile Application Development</option>
-                    <option>Digital Marketing</option>
-                    <option>Video Editing &amp; Logo Design</option>
-                    <option>Business Registrations</option>
-                  </select>
-                </label>
-              </div>
-              <label className="flex flex-col gap-1">
-                <span className="text-label-md text-brand-forest">Message *</span>
-                <textarea
+                <input
                   required
-                  rows={3}
-                  value={enquiry.message}
-                  onChange={(e) => setEnquiry({ ...enquiry, message: e.target.value })}
-                  placeholder="Tell us about your project or question..."
-                  className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-md focus:outline-none focus:border-brand-orange"
+                  type="text"
+                  value={enquiry.name}
+                  onChange={(e) => setEnquiry({ ...enquiry, name: e.target.value })}
+                  placeholder="Name *"
+                  className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-sm focus:outline-none focus:border-brand-orange"
                 />
-              </label>
-
-              {enquiryState.error && (
-                <p className="text-body-sm text-light-error bg-light-error-container/60 p-2.5 rounded-sm">
-                  {enquiryState.error}
-                </p>
-              )}
-              {enquiryState.done && (
-                <p className="text-body-sm text-on-success-container bg-success-container p-2.5 rounded-sm">
-                  Enquiry submitted to our team! We will contact you within 2 business hours.
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <input
+                  required
+                  type="tel"
+                  value={enquiry.phone}
+                  onChange={(e) => setEnquiry({ ...enquiry, phone: e.target.value })}
+                  placeholder="Phone *"
+                  className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-sm focus:outline-none focus:border-brand-orange"
+                />
+                <input
+                  required
+                  type="email"
+                  value={enquiry.email}
+                  onChange={(e) => setEnquiry({ ...enquiry, email: e.target.value })}
+                  placeholder="Email *"
+                  className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-sm focus:outline-none focus:border-brand-orange"
+                />
+                <select
+                  value={enquiry.service}
+                  onChange={(e) => setEnquiry({ ...enquiry, service: e.target.value })}
+                  className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-sm focus:outline-none focus:border-brand-orange"
+                >
+                  <option>Website Development</option>
+                  <option>Mobile Application Development</option>
+                  <option>Digital Marketing</option>
+                  <option>Video Editing &amp; Logo Design</option>
+                  <option>Business Registrations</option>
+                </select>
+              </div>
+              <textarea
+                required
+                rows={2}
+                value={enquiry.message}
+                onChange={(e) => setEnquiry({ ...enquiry, message: e.target.value })}
+                placeholder="Project brief *"
+                className="px-3 py-2 rounded-sm bg-brand-cream-soft border border-light-outline-variant text-body-sm focus:outline-none focus:border-brand-orange"
+              />
+              {enquiryState.error && <p className="text-xs text-light-error">{enquiryState.error}</p>}
+              {enquiryState.done && <p className="text-xs text-success">Sent! We will reply shortly.</p>}
+              <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={enquiryState.loading}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-brand-orange text-white hover:bg-brand-orange-dark text-label-lg disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-sm bg-brand-orange text-white hover:bg-brand-orange-dark text-label-md"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{enquiryState.loading ? 'Sending…' : 'Send Enquiry'}</span>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{enquiryState.loading ? 'Sending…' : 'Send'}</span>
                 </button>
                 <a
                   href={`https://wa.me/${settings.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-brand-forest text-white hover:bg-brand-forest-dark text-label-md"
+                  className="px-4 py-2 rounded-sm bg-brand-forest text-white hover:bg-brand-forest-dark text-label-md"
                 >
-                  <span>WhatsApp Us</span>
+                  WhatsApp
                 </a>
               </div>
             </form>
-          </div>
+          </Card3D>
         </div>
       </section>
 

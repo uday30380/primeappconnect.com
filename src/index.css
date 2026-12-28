@@ -19,19 +19,78 @@
   }
 }
 
-/* Signature logo wave motif accents */
 .brand-wave-bg {
   background:
-    radial-gradient(circle at 88% 12%, rgba(250, 94, 29, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(250, 94, 29, 0.11) 0%, transparent 42%),
     radial-gradient(circle at 12% 88%, rgba(32, 64, 44, 0.08) 0%, transparent 45%),
     linear-gradient(135deg, #fef6e4 0%, #fcf8ee 55%, #f5ecda 100%);
 }
 
-.brand-forest-gradient {
-  background: linear-gradient(135deg, #20402c 0%, #162c1e 65%, #1d3c28 100%);
+/* Tactile 3D elevated cards */
+.card-3d {
+  background: #ffffff;
+  border: 1px solid #d0ccb7;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 5px 0 -1px #e5decb,
+    0 12px 24px -10px rgba(32, 64, 44, 0.14);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-/* Custom subtle scrollbars */
+.card-3d:hover {
+  transform: translateY(-4px);
+  border-color: #fa5e1d;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 8px 0 -1px #f3d2c1,
+    0 18px 30px -10px rgba(32, 64, 44, 0.20);
+}
+
+.card-3d-forest {
+  background: linear-gradient(145deg, #244832 0%, #162c1e 100%);
+  border: 1px solid rgba(254, 246, 228, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 6px 0 -1px #102015,
+    0 16px 32px -12px rgba(22, 44, 30, 0.45);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card-3d-forest:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 9px 0 -1px #fa5e1d,
+    0 20px 36px -12px rgba(22, 44, 30, 0.55);
+}
+
+.card-3d-orange {
+  background: linear-gradient(145deg, #ff7034 0%, #e44f12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 5px 0 -1px #a63409,
+    0 14px 26px -10px rgba(250, 94, 29, 0.42);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card-3d-orange:hover {
+  transform: translateY(-3px);
+}
+
+.stage-3d {
+  perspective: 1100px;
+}
+
+.iso-float {
+  animation: isoFloat 5s ease-in-out infinite;
+}
+
+@keyframes isoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

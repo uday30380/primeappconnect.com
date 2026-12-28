@@ -25,6 +25,7 @@ import { ORDER_STATUSES } from '../../data/catalog';
 import { formatDate, formatINR, formatPaymentStatus, getStatusTone, slugify } from '../../lib/format';
 import InvoiceModal from '../../components/InvoiceModal';
 import FirebaseNotice from '../../components/FirebaseNotice';
+import { PieChart3D, BarChart3D, Card3D } from '../../components/Charts3D';
 
 const ADMIN_TABS = [
   { id: 'overview', label: 'Overview & Revenue', icon: LayoutDashboard },
@@ -411,56 +412,81 @@ export default function AdminDashboardPage() {
       {tab === 'overview' && (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-light-outline-variant rounded-lg p-5">
-              <p className="text-label-sm text-light-on-surface-variant uppercase">Verified Revenue (INR)</p>
+            <Card3D className="p-5">
+              <p className="text-label-sm text-light-on-surface-variant uppercase">Verified Revenue</p>
               <p className="font-mono text-headline-md font-bold text-brand-forest tabular-nums mt-1">
                 {formatINR(revenueStats.totalRevenue)}
               </p>
-            </div>
-            <div className="bg-white border border-light-outline-variant rounded-lg p-5">
+            </Card3D>
+            <Card3D className="p-5">
               <p className="text-label-sm text-light-on-surface-variant uppercase">Paid Orders</p>
               <p className="font-mono text-headline-md font-bold text-success tabular-nums mt-1">
                 {revenueStats.paidCount}
               </p>
-            </div>
-            <div className="bg-white border border-light-outline-variant rounded-lg p-5">
-              <p className="text-label-sm text-light-on-surface-variant uppercase">Catalog Products</p>
+            </Card3D>
+            <Card3D className="p-5">
+              <p className="text-label-sm text-light-on-surface-variant uppercase">Services</p>
               <p className="font-mono text-headline-md font-bold text-brand-orange-dark tabular-nums mt-1">
                 {allProducts.length}
               </p>
-            </div>
-            <div className="bg-white border border-light-outline-variant rounded-lg p-5">
+            </Card3D>
+            <Card3D className="p-5">
               <p className="text-label-sm text-light-on-surface-variant uppercase">New Enquiries</p>
               <p className="font-mono text-headline-md font-bold text-brand-forest tabular-nums mt-1">
                 {revenueStats.newEnquiries}
               </p>
-            </div>
+            </Card3D>
           </div>
 
-          <div className="bg-white border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
-            <h2 className="font-headline text-headline-sm text-brand-forest">Revenue Breakdown by Category</h2>
-            {revenueStats.byCat.length === 0 ? (
-              <p className="text-body-sm text-light-on-surface-variant">
-                No verified paid orders recorded yet. Once customers complete Razorpay-verified orders, live revenue bars will appear here.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {revenueStats.byCat.map(([cat, amount]) => (
-                  <div key={cat} className="flex flex-col gap-1">
-                    <div className="flex justify-between text-body-sm">
-                      <span className="font-medium text-brand-forest">{cat}</span>
-                      <span className="font-mono tabular-nums">{formatINR(amount)}</span>
-                    </div>
-                    <div className="h-3 rounded-full bg-brand-cream overflow-hidden">
-                      <div
-                        className="h-full bg-brand-orange rounded-full"
-                        style={{ width: `${Math.round((amount / revenueStats.maxCat) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card3D className="p-6 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-headline text-headline-sm text-brand-forest">
+                  {revenueStats.byCat.length > 0 ? 'Revenue Share' : 'Catalog Mix'}
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-brand-cream text-label-sm font-mono text-brand-forest">
+                  {revenueStats.byCat.length > 0 ? 'Live Orders' : 'Active Services'}
+                </span>
               </div>
-            )}
+              <PieChart3D
+                data={
+                  revenueStats.byCat.length > 0
+                    ? revenueStats.byCat.map(([label, value]) => ({ label: label.split(' ')[0], value }))
+                    : categories.map((c) => ({
+                        label: c.shortName,
+                        value: allProducts.filter((p) => p.category === c.id).length,
+                      }))
+                }
+                centerValue={revenueStats.byCat.length > 0 ? formatINR(revenueStats.totalRevenue) : String(allProducts.length)}
+                centerLabel={revenueStats.byCat.length > 0 ? 'Revenue' : 'Services'}
+                formatValue={(v) => (revenueStats.byCat.length > 0 ? formatINR(v) : `${v} items`)}
+              />
+            </Card3D>
+
+            <Card3D className="p-6 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-headline text-headline-sm text-brand-forest">
+                  {revenueStats.byCat.length > 0 ? 'Category Revenue' : 'Avg Service Price'}
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-brand-orange-soft text-label-sm font-mono text-brand-orange-dark">
+                  INR (₹)
+                </span>
+              </div>
+              <BarChart3D
+                data={
+                  revenueStats.byCat.length > 0
+                    ? revenueStats.byCat.map(([label, value]) => ({ label: label.split(' ')[0].slice(0, 7), value }))
+                    : categories.map((c) => {
+                        const list = allProducts.filter((p) => p.category === c.id);
+                        const avg = list.length
+                          ? Math.round(list.reduce((s, p) => s + Number(p.price || 0), 0) / list.length)
+                          : 0;
+                        return { label: c.shortName.slice(0, 7), value: avg };
+                      })
+                }
+                formatValue={(v) => (v >= 1000 ? `₹${Math.round(v / 1000)}k` : `₹${v}`)}
+              />
+            </Card3D>
           </div>
         </div>
       )}
